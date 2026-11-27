@@ -7,6 +7,7 @@ A Cisco Packet Tracer lab that models a small office network with separate depar
 - [`Packet_tracer_file.pkt`](Packet_tracer_file.pkt) — the editable Packet Tracer topology and device configurations.
 - [`Project Images/Screenshot 2026-11-27 215511.png`](Project%20Images/Screenshot%202026-11-27%20215511.png) — a screenshot of the topology.
 - [`configs/`](configs/) — verbatim `show running-config` exports for `R1`, `SW1`, and `ISP`, saved as Markdown.
+- [`requirement.md`](requirement.md) — project scope, network requirements, and verification criteria.
 
 ## Topology
 
