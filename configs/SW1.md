@@ -1,62 +1,141 @@
-# SW1 — Access Switch Configuration
+# SW1 — Running Configuration
 
-This reconstructed reference creates the documented VLANs, configures the uplink trunk, and assigns the management SVI. The user/server access-port numbers are intentionally not specified because they must be confirmed from the actual Packet Tracer cabling.
-
-## Assumptions to verify
-
-- `FastEthernet0/1` is the trunk to `R1 G0/0`.
-- VLAN IDs and names match the README.
-- The switch management SVI is `192.168.99.2/24` with gateway `192.168.99.1`.
-- Confirm which physical switch interfaces connect to Admin, Sales, IT, and `Server0` before applying access-port commands.
-
-```cisco
-hostname SW1
-no ip domain-lookup
-
-vlan 10
- name ADMIN
-!
-vlan 20
- name SALES
-!
-vlan 30
- name IT
-!
-vlan 40
- name SERVERS
-!
-vlan 99
- name MANAGEMENT
-!
-
-interface FastEthernet0/1
- description 802.1Q trunk to R1 GigabitEthernet0/0
- switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,99
- no shutdown
-!
-
-interface Vlan99
- description Switch management interface
- ip address 192.168.99.2 255.255.255.0
- no shutdown
-!
-ip default-gateway 192.168.99.1
-```
-
-After confirming the actual access-port map, configure each end-device port in the correct VLAN. For example, replace `<PORT>` with a verified interface such as `FastEthernet0/2`:
-
-```cisco
-interface <PORT>
- description <connected device and department>
- switchport mode access
- switchport access vlan <10|20|30|40>
- spanning-tree portfast
- no shutdown
-```
-
-Save the running configuration in Packet Tracer with:
+Verbatim output supplied from Packet Tracer's `show running-config`.
 
 ```text
-copy running-config startup-config
+SW1#show running-config
+Building configuration...
+
+Current configuration : 2207 bytes
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname SW1
+!
+!
+!
+!
+!
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport trunk allowed vlan 10,20,30,40,99
+ switchport mode trunk
+!
+interface FastEthernet0/2
+ switchport access vlan 10
+ switchport mode access
+!
+interface FastEthernet0/3
+ switchport access vlan 10
+ switchport mode access
+!
+interface FastEthernet0/4
+ switchport access vlan 10
+ switchport mode access
+!
+interface FastEthernet0/5
+ switchport access vlan 10
+ switchport mode access
+!
+interface FastEthernet0/6
+ switchport access vlan 20
+ switchport mode access
+!
+interface FastEthernet0/7
+ switchport access vlan 20
+ switchport mode access
+!
+interface FastEthernet0/8
+ switchport access vlan 20
+ switchport mode access
+!
+interface FastEthernet0/9
+ switchport access vlan 20
+ switchport mode access
+!
+interface FastEthernet0/10
+ switchport access vlan 20
+ switchport mode access
+!
+interface FastEthernet0/11
+ switchport access vlan 30
+ switchport mode access
+!
+interface FastEthernet0/12
+ switchport access vlan 30
+ switchport mode access
+!
+interface FastEthernet0/13
+ switchport access vlan 30
+ switchport mode access
+!
+interface FastEthernet0/14
+ switchport access vlan 30
+ switchport mode access
+!
+interface FastEthernet0/15
+ switchport access vlan 40
+ switchport mode access
+!
+interface FastEthernet0/16
+ switchport access vlan 40
+ switchport mode access
+!
+interface FastEthernet0/17
+ switchport access vlan 40
+ switchport mode access
+!
+interface FastEthernet0/18
+ switchport access vlan 40
+ switchport mode access
+!
+interface FastEthernet0/19
+!
+interface FastEthernet0/20
+!
+interface FastEthernet0/21
+!
+interface FastEthernet0/22
+!
+interface FastEthernet0/23
+ switchport access vlan 99
+ switchport mode access
+!
+interface FastEthernet0/24
+ switchport access vlan 99
+ switchport mode access
+!
+interface GigabitEthernet0/1
+!
+interface GigabitEthernet0/2
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ ip address 192.168.99.2 255.255.255.0
+!
+ip default-gateway 192.168.99.1
+!
+!
+!
+!
+line con 0
+!
+line vty 0 4
+ login
+line vty 5 15
+ login
+!
+!
+!
+!
+end
 ```
