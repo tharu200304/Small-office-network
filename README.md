@@ -9,6 +9,8 @@ A simulated small-office network built with Cisco Packet Tracer. It separates de
 - Cisco 2911 simulated ISP router (`ISP`)
 - Department PCs and a server
 
+![Small office network topology](Project%20Images/Screenshot%202026-11-27%20215511.png)
+
 `R1 G0/0` connects to `SW1 Fa0/1` as an 802.1Q trunk. `R1 G0/1` connects to `ISP G0/0`.
 
 ## VLANs and IP addressing
