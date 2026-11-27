@@ -1,21 +1,32 @@
 # Small Office Network — Cisco Packet Tracer
 
-A simulated small-office network built with Cisco Packet Tracer. It separates departments into VLANs, provides inter-VLAN routing and DHCP through a Cisco 2911 router, and uses NAT to reach a simulated ISP.
+A Cisco Packet Tracer lab that models a small office network with separate departmental VLANs, centralized routing and DHCP, and a simulated ISP connection. The design demonstrates how a small organization can segment local devices while allowing controlled communication between internal networks.
+
+## Project contents
+
+- [`Packet_tracer_file.pkt`](Packet_tracer_file.pkt) — the editable Packet Tracer topology and device configurations.
+- [`Project Images/Screenshot 2026-11-27 215511.png`](Project%20Images/Screenshot%202026-11-27%20215511.png) — a screenshot of the topology.
 
 ## Topology
 
-- Cisco 2911 router (`R1`)
-- Cisco 2960 switch (`SW1`)
-- Cisco 2911 simulated ISP router (`ISP`)
-- Department PCs and a server
+The topology contains a Cisco 2911 office router (`R1`), a Cisco 2960-24TT switch (`SW1`), a Cisco 2911 simulated ISP router (`ISP`), three departmental PCs, and a server.
 
 ![Small office network topology](Project%20Images/Screenshot%202026-11-27%20215511.png)
 
-`R1 G0/0` connects to `SW1 Fa0/1` as an 802.1Q trunk. `R1 G0/1` connects to `ISP G0/0`.
+The office router connects to the switch over an 802.1Q trunk and connects separately to the simulated ISP. The office PCs and server attach to the access switch. Router-on-a-stick subinterfaces on `R1` provide the default gateway for each routed VLAN.
+
+| Connection | Purpose |
+|---|---|
+| `R1 G0/0` — `SW1 Fa0/1` | 802.1Q trunk carrying the office VLANs |
+| `R1 G0/1` — `ISP G0/0` | Routed WAN link to the simulated ISP |
+| `SW1` — Admin, Sales, and IT PCs | End-user access ports in their respective VLANs |
+| `SW1` — `Server0` | Server access port in the Servers VLAN |
 
 ## VLANs and IP addressing
 
-| VLAN | Department | Network | Default gateway |
+Each VLAN uses a separate `/24` subnet. The router's VLAN subinterface is the default gateway shown below.
+
+| VLAN | Name / purpose | Subnet | Default gateway |
 |---:|---|---|---|
 | 10 | Admin | `192.168.10.0/24` | `192.168.10.1` |
 | 20 | Sales | `192.168.20.0/24` | `192.168.20.1` |
@@ -23,23 +34,40 @@ A simulated small-office network built with Cisco Packet Tracer. It separates de
 | 40 | Servers | `192.168.40.0/24` | `192.168.40.1` |
 | 99 | Management | `192.168.99.0/24` | `192.168.99.1` |
 
-The server uses the static address `192.168.40.10/24`. The switch management SVI uses `192.168.99.2/24`.
+`Server0` is statically addressed as `192.168.40.10/24`. The switch management SVI is `192.168.99.2/24`. The routed WAN link uses the documentation subnet `203.0.113.0/30`.
 
-## Features
+## How it works
 
-- VLAN-based department separation
+1. A PC obtains its IPv4 configuration from the DHCP pool for its VLAN.
+2. The PC sends traffic for other subnets to its VLAN gateway on `R1`.
+3. `R1` routes between VLANs using 802.1Q subinterfaces; the trunk carries the tagged traffic between `R1` and `SW1`.
+4. For traffic leaving the office, `R1` uses NAT overload (PAT) on the ISP-facing interface and forwards it toward `ISP`.
+5. The simulated ISP provides a loopback test destination at `8.8.8.8`.
+
+## Features demonstrated
+
+- Departmental segmentation using VLANs 10, 20, and 30
+- Dedicated server and switch-management VLANs (40 and 99)
+- 802.1Q trunking between the access switch and router
 - Router-on-a-stick inter-VLAN routing
-- DHCP pools for the VLANs
-- NAT overload on `R1` for the office networks
-- A simulated ISP link using `203.0.113.0/30`
-- Connectivity checks using ping
+- DHCP addressing for office VLANs
+- Static addressing for the server and switch management interface
+- NAT overload toward a simulated ISP
+- Basic reachability checks with ICMP ping
 
-## Testing
+## Open and use the lab
 
-Connectivity was verified with ping tests between PCs, their VLAN gateways, the server, and the simulated ISP test address.
+1. Install and launch Cisco Packet Tracer.
+2. Open `Packet_tracer_file.pkt`.
+3. Wait for the topology links to come up. If needed, use each device's **CLI** tab to inspect its configuration.
+4. From a PC, check that it has an address in the expected subnet and that its default gateway matches the table above.
+5. Use the PC command prompt to ping its default gateway, `Server0` (`192.168.40.10`), and the simulated ISP test address (`8.8.8.8`).
+6. To verify inter-VLAN routing, test communication between PCs in different VLANs. To verify the WAN path, test the ISP loopback destination.
 
-> **Note:** `8.8.8.8` is configured as a loopback address on the simulated ISP router for this lab. It represents a reachable test destination; this Packet Tracer topology does not provide real internet access.
+The project configurations are saved in the `.pkt` file. After making configuration changes in Packet Tracer, save the device configurations to startup configuration and save the Packet Tracer file.
 
-## Open the project
+## Scope and limitations
 
-Open the `.pkt` file in Cisco Packet Tracer. Device configurations are included in the Packet Tracer project.
+This is a simulator-based learning project, not a production-ready network design. The `203.0.113.0/30` WAN subnet is reserved for documentation, and `8.8.8.8` is configured as a loopback address on the simulated ISP router. It is only a lab reachability target: this topology does not provide real internet access.
+
+The lab demonstrates basic VLAN separation, but it does not document or implement a comprehensive security policy. VLANs alone should not be treated as a substitute for firewall rules, access-control lists, or other production security controls.
